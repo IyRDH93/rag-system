@@ -1,5 +1,10 @@
 import logging
+import warnings
 from pathlib import Path
+
+# Suppress urllib3 NotOpenSSLWarning on older macOS
+from urllib3.exceptions import NotOpenSSLWarning
+warnings.filterwarnings("ignore", category=NotOpenSSLWarning)
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
