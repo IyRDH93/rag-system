@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG System</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">RAG System</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Model Selector -->
+    <div class="sidebar-section">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+        </svg>
+        LM Studio
+      </div>
+      <div class="model-selector-wrap">
+        <select id="modelSelect" class="model-select">
+          <option value="">Loading models...</option>
+        </select>
+        <div class="model-status" id="modelStatus">
+          <span class="status-dot" id="ollamaStatusDot"></span>
+          <span id="ollamaStatusText">Checking...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collection Filter -->
+    <div class="sidebar-section">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+        </svg>
+        Search Scope
+      </div>
+      <select id="collectionSelect" class="model-select">
+        <option value="all">All Collections</option>
+      </select>
+    </div>
+
+    <!-- Upload Section -->
+    <div class="sidebar-section upload-section">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Upload Documents
+      </div>
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/>
+          </svg>
+        </div>
+        <p class="upload-hint">Drop files here or <label for="fileInput" class="upload-link">browse</label></p>
+        <p class="upload-types">PDF · DOCX · TXT · CSV · XLSX · JSON · XML · HTML · MD</p>
+        <input type="file" id="fileInput" multiple accept=".pdf,.docx,.doc,.txt,.rtf,.csv,.xlsx,.xls,.json,.xml,.html,.htm,.md,.yaml,.yml" hidden />
+      </div>
+
+      <div class="collection-input-wrap">
+        <input type="text" id="collectionNameInput" class="collection-input" placeholder="Collection name (optional)" />
+      </div>
+
+      <div id="uploadQueue" class="upload-queue"></div>
+    </div>
+
+    <!-- Folder Ingestion Section -->
+    <div class="sidebar-section">
+      <div class="section-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        Ingest Folder
+      </div>
+      <div class="collection-input-wrap">
+        <input type="text" id="folderPathInput" class="collection-input" placeholder="Absolute folder path" />
+        <button id="processFolderBtn" class="send-btn" style="width:100%; height:32px; font-size:12px; font-weight:600; margin-top:8px;">
+          Process Folder
+        </button>
+      </div>
+    </div>
+
+    <!-- Documents List -->
+    <div class="sidebar-section docs-section">
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px;">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+          </svg>
+          Documents
+        </span>
+        <span class="doc-count" id="docCount">0</span>
+      </div>
+      <div id="documentsList" class="documents-list">
+        <div class="empty-state-small">No documents yet</div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="sidebar-footer">
+      <div class="stats-bar" id="statsBar">
+        <span id="statChunks">0 chunks</span>
+        <span class="stat-sep">·</span>
+        <span id="statStorage">0 MB</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <!-- Always-visible sidebar toggle (works when sidebar is collapsed too) -->
+      <button class="btn-icon" id="sidebarToggleMain" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
+        </svg>
+      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h18M3 6h18M3 18h18"/>
+        </svg>
+      </button>
+      <div class="top-bar-title">
+        <h1>RAG Chat</h1>
+        <span class="top-bar-subtitle" id="topBarSubtitle">Ask questions about your documents</span>
+      </div>
+      <div class="top-bar-actions">
+        <button class="btn-icon" id="clearChatBtn" title="Clear chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="3 6 5 6 21 6"/><path d="m19 6-.867 12.142A2 2 0 0 1 16.138 20H7.862a2 2 0 0 1-1.995-1.858L5 6m5 0V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/>
+          </svg>
+        </button>
+        <button class="btn-icon" id="settingsBtn" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat Area -->
+    <div class="chat-container" id="chatContainer">
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-icon">
+          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h2>RAG System v2</h2>
+        <p>Upload documents and ask questions. I'll find and synthesize relevant information.</p>
+        <div class="welcome-chips">
+          <div class="chip" onclick="setQuestion('Summarize the main topics in the uploaded documents')">Summarize documents</div>
+          <div class="chip" onclick="setQuestion('What are the key data points or statistics mentioned?')">Key statistics</div>
+          <div class="chip" onclick="setQuestion('What are the most important findings or conclusions?')">Key findings</div>
+        </div>
+      </div>
+      <div class="messages" id="messages"></div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea
+          id="questionInput"
+          class="question-input"
+          placeholder="Ask anything about your documents..."
+          rows="1"
+        ></textarea>
+        <div class="input-controls">
+          <div class="input-options">
+            <label class="option-label">
+              <span>Top K</span>
+              <input type="number" id="topKInput" value="5" min="1" max="20" class="mini-input" />
+            </label>
+            <label class="option-label">
+              <span>Temp</span>
+              <input type="number" id="tempInput" value="0.7" min="0" max="1" step="0.1" class="mini-input" />
+            </label>
+          </div>
+          <button class="send-btn" id="sendBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settingsModal" style="display:none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Settings</h3>
+        <button class="modal-close" id="closeSettingsBtn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <label>LM Studio URL</label>
+          <div class="settings-info" id="ollamaUrlInfo">http://localhost:1234</div>
+        </div>
+        <div class="settings-group">
+          <label>Active Model</label>
+          <div class="settings-info" id="activeModelInfo">—</div>
+        </div>
+        <div class="settings-group">
+          <label>Chunk Size</label>
+          <div class="settings-info" id="chunkSizeInfo">—</div>
+        </div>
+        <div class="settings-group">
+          <label>Chunk Overlap</label>
+          <div class="settings-info" id="chunkOverlapInfo">—</div>
+        </div>
+        <div class="settings-group">
+          <label>Supported Types</label>
+          <div class="types-grid" id="typesGrid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
