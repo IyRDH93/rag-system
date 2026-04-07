@@ -1,11 +1,17 @@
 import logging
 import warnings
-from pathlib import Path
+import os
 
-# Suppress urllib3 NotOpenSSLWarning on older macOS
+# Silence all telemetry and annoying macOS warnings IMMEDIATELY
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
+os.environ["CHROMA_TELEMETRY_DISABLE"] = "True"
 from urllib3.exceptions import NotOpenSSLWarning
 warnings.filterwarnings("ignore", category=NotOpenSSLWarning)
 
+print("\n🚀 Starting RAG System...")
+print("📦 Loading AI models (this may take a minute on first run)...")
+
+from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
